@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: digital-wallet
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: DB_HOST
+        fromDatabase:
+          name: digital-wallet-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: digital-wallet-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: digital-wallet-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: digital-wallet-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: digital-wallet-db
+          property: password
+      - key: DB_SSLMODE
+        value: require
+
+databases:
+  - name: digital-wallet-db
+    plan: free
+    databaseName: digital_wallet
+    user: wallet_user

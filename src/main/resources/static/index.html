@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Wallet &amp; Fund Transfer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Top Header -->
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">₹</div>
+                <div>
+                    <h1 class="brand-title">VaultFlow</h1>
+                    <p class="brand-subtitle">Digital Wallet &amp; Fund Transfer System</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <span class="demo-badge" title="All balances and transfers are simulated for demonstration">
+                    <span class="demo-dot"></span>
+                    Simulated Demo
+                </span>
+                <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button" title="Refresh wallet data">
+                    <span class="btn-icon" aria-hidden="true">&#8635;</span>
+                    Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Demo User Selector -->
+        <section class="section-card user-strip-card" aria-label="Demo Account Selection">
+            <div class="section-header compact">
+                <h2 class="section-title">Select Demo Account</h2>
+                <span class="section-meta" id="accountCount">Loading accounts…</span>
+            </div>
+            <div id="userList" class="user-strip">
+                <div class="skeleton-pill"></div>
+                <div class="skeleton-pill"></div>
+                <div class="skeleton-pill"></div>
+            </div>
+        </section>
+
+        <!-- Main Grid -->
+        <main class="dashboard-grid">
+            <!-- Left Column: Balance Card + Actions -->
+            <div class="grid-col-main">
+                <!-- Hero Balance Card -->
+                <section class="balance-card" aria-live="polite">
+                    <div class="balance-card-top">
+                        <div>
+                            <p class="balance-eyebrow">Available Balance</p>
+                            <p class="balance-owner" id="activeUserLabel">Loading…</p>
+                        </div>
+                        <span class="wallet-chip" id="activeWalletChip">Wallet #—</span>
+                    </div>
+
+                    <div class="balance-amount-row">
+                        <span class="balance-amount" id="activeBalance">₹0.00</span>
+                    </div>
+
+                    <div class="balance-card-footer">
+                        <div class="balance-meta">
+                            <span id="activeEmail">—</span>
+                            <span class="meta-divider">•</span>
+                            <span id="lastUpdated">Simulated INR</span>
+                        </div>
+                        <div class="hero-actions">
+                            <button type="button" class="btn btn-emerald" id="jumpAddFunds">
+                                + Add Funds
+                            </button>
+                            <button type="button" class="btn btn-light" id="jumpTransfer">
+                                &#8594; Send Money
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Action Forms -->
+                <div class="actions-grid">
+                    <!-- Add Funds Form -->
+                    <section class="section-card action-card" id="addFundsCard">
+                        <div class="section-header">
+                            <div>
+                                <h2 class="section-title">Add Funds</h2>
+                                <p class="section-subtitle">Credit simulated money to the selected wallet.</p>
+                            </div>
+                        </div>
+
+                        <form id="addFundsForm" novalidate>
+                            <div class="form-group">
+                                <label for="addAmount">Amount (INR)</label>
+                                <div class="input-prefix-wrap">
+                                    <span class="input-prefix">₹</span>
+                                    <input
+                                        id="addAmount"
+                                        name="amount"
+                                        type="number"
+                                        min="0.01"
+                                        step="0.01"
+                                        placeholder="0.00"
+                                        required
+                                    >
+                                </div>
+                                <div class="quick-chips">
+                                    <button type="button" class="chip-btn" data-target="addAmount" data-value="500">+₹500</button>
+                                    <button type="button" class="chip-btn" data-target="addAmount" data-value="1000">+₹1,000</button>
+                                    <button type="button" class="chip-btn" data-target="addAmount" data-value="2500">+₹2,500</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="addDescription">Note <span class="label-optional">(optional)</span></label>
+                                <input
+                                    id="addDescription"
+                                    name="description"
+                                    type="text"
+                                    maxlength="255"
+                                    placeholder="e.g. Demo top-up"
+                                >
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block" id="addFundsSubmit">
+                                Add Simulated Funds
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- Transfer Form -->
+                    <section class="section-card action-card" id="transferCard">
+                        <div class="section-header">
+                            <div>
+                                <h2 class="section-title">Send Money</h2>
+                                <p class="section-subtitle">Atomic peer-to-peer transfer with DB locking.</p>
+                            </div>
+                        </div>
+
+                        <form id="transferForm" novalidate>
+                            <div class="form-group">
+                                <label for="receiverSelect">Recipient</label>
+                                <select id="receiverSelect" name="receiverWalletId" required>
+                                    <option value="">Select recipient…</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="transferAmount">Amount (INR)</label>
+                                <div class="input-prefix-wrap">
+                                    <span class="input-prefix">₹</span>
+                                    <input
+                                        id="transferAmount"
+                                        name="amount"
+                                        type="number"
+                                        min="0.01"
+                                        step="0.01"
+                                        placeholder="0.00"
+                                        required
+                                    >
+                                </div>
+                                <div class="quick-chips">
+                                    <button type="button" class="chip-btn" data-target="transferAmount" data-value="250">₹250</button>
+                                    <button type="button" class="chip-btn" data-target="transferAmount" data-value="500">₹500</button>
+                                    <button type="button" class="chip-btn" data-target="transferAmount" data-value="1000">₹1,000</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="transferDescription">Note <span class="label-optional">(optional)</span></label>
+                                <input
+                                    id="transferDescription"
+                                    name="description"
+                                    type="text"
+                                    maxlength="255"
+                                    placeholder="e.g. Lunch split"
+                                >
+                            </div>
+
+                            <button type="submit" class="btn btn-dark btn-block" id="transferSubmit">
+                                Review &amp; Send Transfer
+                            </button>
+                        </form>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Right Column: Transaction History -->
+            <aside class="section-card history-card">
+                <div class="section-header history-header">
+                    <div>
+                        <h2 class="section-title">Transaction History</h2>
+                        <p class="section-subtitle" id="historySubtitle">Recent activity for selected wallet</p>
+                    </div>
+                    <div class="segmented" role="tablist" aria-label="Transaction scope">
+                        <button type="button" class="segmented-btn active" data-scope="wallet" id="scopeWalletBtn">
+                            This Wallet
+                        </button>
+                        <button type="button" class="segmented-btn" data-scope="all" id="scopeAllBtn">
+                            All
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <button type="button" class="filter-pill active" data-type="ALL">All</button>
+                    <button type="button" class="filter-pill" data-type="TRANSFER">Transfers</button>
+                    <button type="button" class="filter-pill" data-type="ADD_FUNDS">Deposits</button>
+                </div>
+
+                <div id="transactionList" class="tx-list">
+                    <div class="empty-state">
+                        <p class="empty-title">Loading transactions…</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <footer class="footer">
+            <p>Simulated Digital Wallet Demo • No real money or external banking services are connected.</p>
+        </footer>
+    </div>
+
+    <!-- Transfer Confirmation Modal -->
+    <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="confirmTitle">Confirm Transfer</h3>
+                <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">&times;</button>
+            </div>
+            <p class="modal-desc">Please verify the transfer details before executing this transaction.</p>
+
+            <div class="confirm-summary">
+                <div class="confirm-row">
+                    <span class="confirm-label">From</span>
+                    <span class="confirm-value" id="confirmFrom">—</span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">To</span>
+                    <span class="confirm-value" id="confirmTo">—</span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">Amount</span>
+                    <span class="confirm-value amount-highlight" id="confirmAmount">₹0.00</span>
+                </div>
+                <div class="confirm-row" id="confirmNoteRow">
+                    <span class="confirm-label">Note</span>
+                    <span class="confirm-value" id="confirmNote">—</span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="cancelTransferBtn">Cancel</button>
+                <button type="button" class="btn btn-emerald" id="confirmTransferBtn">Confirm &amp; Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
